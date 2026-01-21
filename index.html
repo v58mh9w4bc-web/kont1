@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Континент — Премиум Салон Красоты</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Montserrat', sans-serif; }
+        .logo-font { font-family: 'Cormorant Garamond', serif; letter-spacing: 0.15em; font-weight: 300; }
+        .accent-color { color: #9b8579; }
+        .accent-bg { background-color: #c9b8a8; }
+        .hover-accent:hover { background-color: #b8a99a; }
+        .pastel-bg { background-color: #f5f1ed; }
+        
+        /* Новые стили для Hero Section */
+        .hero-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        
+        .hero-background {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+        
+        .hero-image {
+            position: absolute;
+            inset: 0;
+            background-image: url('251fbafb1d08b50bbb3ac6563702213f.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            animation: heroZoom 20s ease-in-out infinite alternate;
+        }
+        
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, 
+                rgba(212, 197, 185, 0.85) 0%, 
+                rgba(184, 169, 154, 0.9) 50%, 
+                rgba(155, 133, 121, 0.85) 100%);
+            animation: overlayPulse 15s ease-in-out infinite alternate;
+        }
+        
+        .hero-pattern {
+            position: absolute;
+            inset: 0;
+            background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="4"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+            opacity: 0.3;
+            animation: patternFloat 25s linear infinite;
+        }
+        
+        .hero-title {
+            animation: titleFadeIn 1.5s ease-out;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hero-subtitle {
+            animation: subtitleFadeIn 1.8s ease-out;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hero-button {
+            animation: buttonFadeIn 2.1s ease-out;
+            backdrop-filter: blur(10px);
+        }
+        
+        .hero-stats {
+            animation: statsFadeIn 2.4s ease-out;
+        }
+        
+        .stat-item {
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        /* Анимации */
+        @keyframes heroZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+        @keyframes overlayPulse {
+            0% { opacity: 0.85; }
+            100% { opacity: 0.75; }
+        }
+        
+        @keyframes patternFloat {
+            0% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-10px) translateY(-5px); }
+            50% { transform: translateX(0) translateY(-10px); }
+            75% { transform: translateX(10px) translateY(-5px); }
+            100% { transform: translateX(0) translateY(0); }
+        }
+        
+        @keyframes titleFadeIn {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes subtitleFadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes buttonFadeIn {
+            0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        @keyframes statsFadeIn {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .hero-section {
+                min-height: 80vh;
+            }
+            
+            .hero-image {
+                background-position: center center;
+            }
+        }
+        .service-card { transition: all 0.3s ease; background: linear-gradient(135deg, #faf8f5 0%, #f0ebe5 100%); }
+        .service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(155,133,121,0.15); }
+        .modal { display: none; position: fixed; z-index: 50; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(155,133,121,0.5); backdrop-filter: blur(8px); }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .time-slot { transition: all 0.2s; }
+        .time-slot:hover:not(.disabled) { transform: scale(1.05); }
+        .time-slot.disabled { opacity: 0.4; cursor: not-allowed; }
+        .time-slot.off-day { background-color: #fecaca; border-color: #dc2626; color: #991b1b; cursor: not-allowed; }
+        .date-picker-off-day { background-color: #fee2e2 !important; color: #dc2626 !important; }
+        .service-item { cursor: pointer; transition: all 0.3s ease; }
+        .service-item:hover { background-color: #f0ebe5; }
+        .service-item.selected { background-color: #e8dfd6; border-left: 4px solid #9b8579; }
+        .subservice-container { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .subservice-container.expanded { max-height: 500px; }
+        .info-card { background: linear-gradient(135deg, #faf8f5 0%, #f5f1ed 100%); border-left: 3px solid #c9b8a8; }
+        .price-badge { background-color: #e8dfd6; color: #6b5d52; }
+        .carousel-container { aspect-ratio: 1 / 1; }
+        .carousel-slide img { aspect-ratio: 1 / 1; }
+        
+        /* Новые стили для блока преимуществ */
+        .advantage-card {
+            background: linear-gradient(135deg, #faf8f5 0%, #f5f1ed 100%);
+            border: 1px solid #e8dfd6;
+            border-radius: 16px;
+            padding: 24px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .advantage-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(155, 133, 121, 0.15);
+            border-color: #c9b8a8;
+        }
+        
+        .advantage-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            transition: transform 0.3s ease;
+        }
+        
+        .advantage-card:hover .advantage-icon {
+            transform: scale(1.1);
+        }
+        
+        .advantage-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            width: 100%;
+        }
+        
+        .advantage-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            min-height: 2.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .advantage-text {
+            color: #6b7280;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            flex: 1;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .advantage-card {
+                padding: 20px;
+                margin-bottom: 16px;
+            }
+            
+            .advantage-title {
+                font-size: 1rem;
+                min-height: auto;
+            }
+            
+            .advantage-text {
+                font-size: 0.8125rem;
+            }
+        }
+    </style>
+</head>
+<body class="pastel-bg">
+    <!-- Header -->
+    <header class="bg-white shadow-sm py-5 fixed w-full z-40">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <h1 class="text-3xl logo-font accent-color">КОНТИНЕНТ</h1>
+            <nav class="hidden md:flex space-x-8">
+                <a href="#services" class="text-gray-700 hover:text-gray-900 transition">Услуги</a>
+                <a href="#advantages" class="text-gray-700 hover:text-gray-900 transition">Преимущества</a>
+                <a href="#atmosphere" class="text-gray-700 hover:text-gray-900 transition">Атмосфера</a>
+                <a href="#about" class="text-gray-700 hover:text-gray-900 transition">О нас</a>
+                <a href="#contact" class="text-gray-700 hover:text-gray-900 transition">Контакты</a>
+            </nav>
+            <button onclick="openBookingModal()" class="accent-bg hover-accent text-white px-8 py-3 rounded-full font-medium transition shadow-md">
+                Записаться
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section pt-32 pb-20 relative overflow-hidden">
+        <!-- Анимированный фон с изображением -->
+        <div class="hero-background">
+            <div class="hero-image"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-pattern"></div>
+        </div>
+        
+        <div class="container mx-auto px-6 text-center relative z-10">
+            <h2 class="text-5xl md:text-7xl logo-font text-white mb-6 font-light hero-title">Искусство красоты</h2>
+            <p class="text-xl md:text-2xl mb-10 text-white opacity-90 hero-subtitle">Премиум-услуги для тех, кто ценит качество и индивидуальный подход</p>
+            <button onclick="openBookingModal()" class="bg-white text-gray-800 px-12 py-4 rounded-full text-lg font-medium transition transform hover:scale-105 shadow-xl hero-button">
+                Записаться онлайн
+            </button>
+            <div class="mt-12 grid md:grid-cols-3 gap-8 max-w-4xl mx-auto hero-stats">
+                <div class="text-white stat-item">
+                    <div class="text-4xl font-bold mb-2">10+</div>
+                    <div class="opacity-90">лет опыта</div>
+                </div>
+                <div class="text-white stat-item">
+                    <div class="text-4xl font-bold mb-2">15+</div>
+                    <div class="opacity-90">мастеров</div>
+                </div>
+                <div class="text-white stat-item">
+                    <div class="text-4xl font-bold mb-2">5000+</div>
+                    <div class="opacity-90">довольных клиентов</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Advantages Section -->
+    <section id="advantages" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl logo-font text-center mb-4 text-gray-800">Почему выбирают нас</h2>
+            <p class="text-center text-gray-600 mb-16 text-lg">Мы создаем не просто образы, мы дарим уверенность</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
+                <div class="advantage-card group">
+                    <div class="advantage-icon">🏆</div>
+                    <div class="advantage-content">
+                        <h3 class="advantage-title">Профессионализм</h3>
+                        <p class="advantage-text">Все мастера имеют международные сертификаты и регулярно повышают квалификацию</p>
+                    </div>
+                </div>
+                
+                <div class="advantage-card group">
+                    <div class="advantage-icon">✨</div>
+                    <div class="advantage-content">
+                        <h3 class="advantage-title">Премиум косметика</h3>
+                        <p class="advantage-text">Используем только профессиональные бренды: Kerastase, Olaplex, OPI, Dermalogica</p>
+                    </div>
+                </div>
+                
+                <div class="advantage-card group">
+                    <div class="advantage-icon">🎯</div>
+                    <div class="advantage-content">
+                        <h3 class="advantage-title">Индивидуальный подход</h3>
+                        <p class="advantage-text">Консультация перед каждой процедурой, учитываем все ваши пожелания</p>
+                    </div>
+                </div>
+                
+                <div class="advantage-card group">
+                    <div class="advantage-icon">🌿</div>
+                    <div class="advantage-content">
+                        <h3 class="advantage-title">Комфорт и атмосфера</h3>
+                        <p class="advantage-text">Уютные VIP-зоны, кофе-бар, Wi-Fi, парковка для клиентов</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 pastel-bg">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl logo-font text-center mb-4 text-gray-800">Наши услуги</h2>
+            <p class="text-center text-gray-600 mb-16 text-lg">Полный спектр премиум-услуг для вашей красоты</p>
+            
+            <div id="servicesContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Услуги будут загружены динамически -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ИЗОБРАЖЕНИЯ -->
+    <!-- Atmosphere Gallery Section -->
+    <section id="atmosphere" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl logo-font text-center mb-4 text-gray-800">Атмосфера салона</h2>
+            <p class="text-center text-gray-600 mb-16 text-lg">Окунитесь в мир красоты и комфорта</p>
+            
+            <div class="max-w-xl mx-auto">
+                <div class="relative overflow-hidden rounded-xl shadow-xl">
+                    <div class="carousel-container flex transition-transform duration-1000 ease-in-out" id="carousel">
+                        <div class="carousel-slide min-w-full">
+                            <img src="images.jpeg" alt="Атмосфера салона 1" class="w-full aspect-square object-cover">
+                        </div>
+                        <div class="carousel-slide min-w-full">
+                            <img src="images-1.jpeg" alt="Атмосфера салона 2" class="w-full aspect-square object-cover">
+                        </div>
+                        <div class="carousel-slide min-w-full">
+                            <img src="L_height.webp" alt="Атмосфера салона 3" class="w-full aspect-square object-cover">
+                        </div>
+                        <div class="carousel-slide min-w-full">
+                            <img src="L_height-1.webp" alt="Атмосфера салона 4" class="w-full aspect-square object-cover">
+                        </div>
+                        <div class="carousel-slide min-w-full">
+                            <img src="Unknown.jpeg" alt="Атмосфера салона 5" class="w-full aspect-square object-cover">
+                        </div>
+                    </div>
+                     <!-- ИЗОБРАЖЕНИЯ -->
+                    
+                    <!-- Carousel indicators -->
+                    <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1">
+                        <button class="carousel-indicator w-2 h-2 rounded-full bg-white bg-opacity-50 transition-all duration-300" data-slide="0"></button>
+                        <button class="carousel-indicator w-2 h-2 rounded-full bg-white bg-opacity-50 transition-all duration-300" data-slide="1"></button>
+                        <button class="carousel-indicator w-2 h-2 rounded-full bg-white bg-opacity-50 transition-all duration-300" data-slide="2"></button>
+                        <button class="carousel-indicator w-2 h-2 rounded-full bg-white bg-opacity-50 transition-all duration-300" data-slide="3"></button>
+                        <button class="carousel-indicator w-2 h-2 rounded-full bg-white bg-opacity-50 transition-all duration-300" data-slide="4"></button>
+                    </div>
+                    
+                    <!-- Navigation arrows -->
+                    <button class="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-30 hover:bg-opacity-50 text-white p-1 rounded-full transition-all duration-300" onclick="previousSlide()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <button class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-30 hover:bg-opacity-50 text-white p-1 rounded-full transition-all duration-300" onclick="nextSlide()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="text-center mt-8">
+                    <p class="text-gray-600 italic">Каждый уголок нашего салона создан для вашего комфорта и релаксации</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 pastel-bg">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl logo-font text-center mb-6 text-gray-800">О салоне</h2>
+                <p class="text-lg text-gray-700 leading-relaxed mb-8 text-center">
+                    Салон красоты «Континент» — это пространство, где профессионализм встречается с роскошью. 
+                    Мы создаем не просто образы, мы дарим уверенность и вдохновение.
+                </p>
+                
+                <div class="grid md:grid-cols-2 gap-8 mt-12">
+                    <div class="info-card p-6 rounded-xl">
+                        <h3 class="text-xl font-semibold mb-3 accent-color">Наша миссия</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Помогать каждому клиенту раскрыть свою индивидуальность через профессиональный уход 
+                            и внимание к деталям. Мы верим, что красота начинается с заботы о себе.
+                        </p>
+                    </div>
+                    
+                    <div class="info-card p-6 rounded-xl">
+                        <h3 class="text-xl font-semibold mb-3 accent-color">Наша команда</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            15+ сертифицированных мастеров с опытом работы от 5 лет. Регулярное обучение 
+                            в ведущих академиях Европы и участие в международных конкурсах.
+                        </p>
+                    </div>
+                    
+                    <div class="info-card p-6 rounded-xl">
+                        <h3 class="text-xl font-semibold mb-3 accent-color">Премиум косметика</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Работаем только с проверенными брендами: Kerastase, Olaplex, OPI, CND, Dermalogica, 
+                            SkinCeuticals. Все продукты сертифицированы и безопасны.
+                        </p>
+                    </div>
+                    
+                    <div class="info-card p-6 rounded-xl">
+                        <h3 class="text-xl font-semibold mb-3 accent-color">Гарантия качества</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Если результат вас не устроил — мы бесплатно исправим в течение 3 дней. 
+                            Ваше удовлетворение — наш главный приоритет.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-4xl logo-font text-center mb-12 text-gray-800">Контакты</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="info-card p-8 rounded-xl text-center">
+                        <div class="text-4xl mb-4">📍</div>
+                        <h3 class="text-xl font-semibold mb-3 accent-color">Адрес</h3>
+                        <p class="text-gray-700">г. Брест<br>ул. Гоголя, 61</p>
+                        
+                    </div>
+                    
+                    <div class="info-card p-8 rounded-xl text-center">
+                        <div class="text-4xl mb-4">📞</div>
+                        <h3 class="text-xl font-semibold mb-3 accent-color">Телефон</h3>
+                        <p class="text-gray-700 text-lg font-medium">+375(29)526-11-48</p>
+                        <p class="text-sm text-gray-500 mt-2">Ежедневно 8:00 — 20:00</p>
+                    </div>
+                    
+                    <div class="info-card p-8 rounded-xl text-center">
+                        <div class="text-4xl mb-4">⏰</div>
+                        <h3 class="text-xl font-semibold mb-3 accent-color">Режим работы</h3>
+                        <p class="text-gray-700">Пн-Вс: 8:00 — 20:00</p>
+                        <p class="text-sm text-gray-500 mt-2">Без выходных</p>
+                    </div>
+                </div>
+                
+                <div class="mt-12 text-center">
+                    <h3 class="text-xl font-semibold mb-4 accent-color">Мы в социальных сетях</h3>
+                    <div class="flex justify-center space-x-6">
+                        <a href="#" class="text-gray-600 hover:text-gray-800 transition text-lg">Instagram</a>
+                        <a href="#" class="text-gray-600 hover:text-gray-800 transition text-lg">VK</a>
+                        <a href="#" class="text-gray-600 hover:text-gray-800 transition text-lg">Telegram</a>
+                        <a href="#" class="text-gray-600 hover:text-gray-800 transition text-lg">WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-10">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h3 class="logo-font text-2xl mb-4 text-white">КОНТИНЕНТ</h3>
+                    <p class="text-sm leading-relaxed">Премиум салон красоты с индивидуальным подходом к каждому клиенту</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-white">Полезная информация</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li>• Бесплатная парковка для клиентов</li>
+                        <li>• Wi-Fi и кофе-бар</li>
+                        <li>• Детская комната</li>
+                        <li>• Подарочные сертификаты</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-white">Способы оплаты</h4>
+                    <p class="text-sm mb-2">Наличные, карты, переводы</p>
+                    <p class="text-sm">Принимаем подарочные сертификаты</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-6 text-center text-sm">
+                <p>&copy; 2026 Салон красоты «Континент». Все права защищены.</p>
+                <div class="mt-4">
+                    <a href="admin.html" class="text-gray-500 hover:text-gray-300 text-xs">Админ-панель</a>
+                    <span class="mx-2">|</span>
+                    <a href="crm.html" class="text-gray-500 hover:text-gray-300 text-xs">CRM</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="bg-white rounded-2xl p-8 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-3xl logo-font text-gray-800">Онлайн-запись</h3>
+                <button onclick="closeBookingModal()" class="text-gray-400 hover:text-gray-600 text-4xl leading-none">&times;</button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between mb-2">
+                    <span class="text-xs text-gray-500">Шаг <span id="currentStep">1</span> из 4</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progressBar" class="accent-bg h-2 rounded-full transition-all duration-300" style="width: 25%"></div>
+                </div>
+            </div>
+
+            <!-- Step 1: Service -->
+            <div id="step1" class="booking-step">
+                <h4 class="text-xl font-semibold mb-4 text-gray-800">Выберите категорию и услугу</h4>
+                <div id="servicesList" class="space-y-2"></div>
+            </div>
+
+            <!-- Step 2: Master -->
+            <div id="step2" class="booking-step hidden">
+                <button onclick="goToStep(1)" class="text-gray-600 hover:text-gray-800 mb-4 flex items-center">
+                    <span class="mr-2">←</span> Назад
+                </button>
+                <h4 class="text-xl font-semibold mb-4 text-gray-800">Выберите мастера</h4>
+                <p class="text-sm text-gray-500 mb-4">Показаны только мастера, специализирующиеся на выбранной услуге</p>
+                <div id="mastersList" class="space-y-3"></div>
+            </div>
+
+            <!-- Step 3: Date & Time -->
+            <div id="step3" class="booking-step hidden">
+                <button onclick="goToStep(2)" class="text-gray-600 hover:text-gray-800 mb-4 flex items-center">
+                    <span class="mr-2">←</span> Назад
+                </button>
+                <h4 class="text-xl font-semibold mb-4 text-gray-800">Выберите дату и время</h4>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Дата визита</label>
+                    <input type="date" id="bookingDate" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent" onchange="loadTimeSlots()">
+                    <p class="text-xs text-gray-500 mt-1">🔴 Красные дни - выходные мастера</p>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Доступное время</label>
+                    <div id="timeSlotsList" class="grid grid-cols-4 gap-2"></div>
+                </div>
+                <div class="info-card p-4 rounded-lg mt-4">
+                    <p class="text-sm text-gray-600">
+                        <strong>Длительность:</strong> <span id="serviceDuration"></span> мин<br>
+                        <strong>Мастер:</strong> <span id="selectedMaster"></span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 4: Phone & Name -->
+            <div id="step4" class="booking-step hidden">
+                <button onclick="goToStep(3)" class="text-gray-600 hover:text-gray-800 mb-4 flex items-center">
+                    <span class="mr-2">←</span> Назад
+                </button>
+                <h4 class="text-xl font-semibold mb-4 text-gray-800">Контактные данные</h4>
+                
+                <div class="info-card p-6 rounded-xl mb-6">
+                    <h5 class="font-semibold mb-3 text-gray-800">Детали записи:</h5>
+                    <div class="space-y-2 text-sm text-gray-700">
+                        <p><strong>Услуга:</strong> <span id="summaryService"></span></p>
+                        <p><strong>Мастер:</strong> <span id="summaryMaster"></span></p>
+                        <p><strong>Дата:</strong> <span id="summaryDate"></span></p>
+                        <p><strong>Время:</strong> <span id="summaryTime"></span></p>
+                        <p><strong>Длительность:</strong> <span id="summaryDuration"></span> мин</p>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Ваше имя *</label>
+                    <input type="text" id="clientName" placeholder="Например: Анна" 
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">Имя для записи в салоне</p>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Ваш телефон *</label>
+                    <input type="tel" id="clientPhone" placeholder="+7 (___) ___-__-__" 
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">Мы свяжемся с вами для подтверждения записи</p>
+                </div>
+                
+                <button onclick="confirmBooking()" class="w-full accent-bg hover-accent text-white py-4 rounded-lg font-semibold transition shadow-md">
+                    Подтвердить запись
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="booking.js"></script>
+    
+    <script>
+        // Carousel functionality
+        let currentSlide = 0;
+        const totalSlides = 5;
+        let carouselInterval;
+
+        function updateCarousel() {
+            const carousel = document.getElementById('carousel');
+            const indicators = document.querySelectorAll('.carousel-indicator');
+            
+            // Move carousel
+            carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            // Update indicators
+            indicators.forEach((indicator, index) => {
+                if (index === currentSlide) {
+                    indicator.classList.add('bg-white');
+                    indicator.classList.remove('bg-opacity-50');
+                } else {
+                    indicator.classList.remove('bg-white');
+                    indicator.classList.add('bg-opacity-50');
+                }
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        function previousSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+
+        function goToSlide(slideIndex) {
+            currentSlide = slideIndex;
+            updateCarousel();
+        }
+
+        function startCarousel() {
+            carouselInterval = setInterval(nextSlide, 4000); // Change slide every 4 seconds
+        }
+
+        function stopCarousel() {
+            clearInterval(carouselInterval);
+        }
+
+        // Initialize carousel
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCarousel();
+            startCarousel();
+            loadMainPageServices(); // Загружаем услуги на главной странице
+            
+            // Add click handlers to indicators
+            document.querySelectorAll('.carousel-indicator').forEach((indicator, index) => {
+                indicator.addEventListener('click', () => {
+                    goToSlide(index);
+                    stopCarousel();
+                    setTimeout(startCarousel, 8000); // Restart auto-play after 8 seconds
+                });
+            });
+            
+            // Pause on hover
+            const carouselContainer = document.querySelector('.relative.overflow-hidden');
+            carouselContainer.addEventListener('mouseenter', stopCarousel);
+            carouselContainer.addEventListener('mouseleave', startCarousel);
+        });
+
+        // Функции для загрузки услуг на главной странице
+        let MAIN_SERVICES = [];
+
+        // Дефолтные услуги с ценами
+        const DEFAULT_MAIN_SERVICES = [
+            { id: 'mens_haircut', name: 'Мужская стрижка', duration: 30, category: 'Мужской зал', price: 45 },
+            { id: 'beard_trim', name: 'Стрижка бороды', duration: 30, category: 'Мужской зал', price: 25 },
+            { id: 'beard_modeling', name: 'Моделирование бороды', duration: 60, category: 'Мужской зал', price: 35 },
+            { id: 'royal_shave', name: 'Королевское бритье', duration: 60, category: 'Мужской зал', price: 60 },
+            { id: 'gray_camouflage', name: 'Камуфляж седины', duration: 60, category: 'Мужской зал', price: 45 },
+            
+            { id: 'womens_haircut', name: 'Женская стрижка', duration: 60, category: 'Женский зал', price: 75 },
+            { id: 'complex_coloring', name: 'Сложное окрашивание', duration: 180, category: 'Женский зал', price: 240 },
+            { id: 'balayage', name: 'Балаяж / Шатуш', duration: 180, category: 'Женский зал', price: 270 },
+            { id: 'styling', name: 'Укладка', duration: 60, category: 'Женский зал', price: 55 },
+            { id: 'hair_lamination', name: 'Ламинирование волос', duration: 120, category: 'Женский зал', price: 105 },
+            
+            { id: 'manicure', name: 'Маникюр', duration: 90, category: 'Ногтевой сервис', price: 45 },
+            { id: 'pedicure', name: 'Педикюр', duration: 90, category: 'Ногтевой сервис', price: 60 },
+            { id: 'nail_extension', name: 'Наращивание ногтей', duration: 120, category: 'Ногтевой сервис', price: 90 },
+            { id: 'nail_design', name: 'Дизайн ногтей', duration: 60, category: 'Ногтевой сервис', price: 15 },
+            { id: 'nail_strengthening', name: 'Укрепление ногтей', duration: 60, category: 'Ногтевой сервис', price: 25 },
+            
+            { id: 'facial_cleaning', name: 'Чистка лица', duration: 90, category: 'Косметология', price: 105 },
+            { id: 'peeling', name: 'Пилинги', duration: 60, category: 'Косметология', price: 75 },
+            { id: 'face_massage', name: 'Массаж лица', duration: 60, category: 'Косметология', price: 60 },
+            { id: 'facial_treatment', name: 'Уходовые процедуры', duration: 90, category: 'Косметология', price: 120 },
+            { id: 'mesotherapy', name: 'Мезотерапия', duration: 60, category: 'Косметология', price: 150 },
+            
+            { id: 'brow_shaping', name: 'Оформление бровей', duration: 60, category: 'Брови и ресницы', price: 25 },
+            { id: 'brow_coloring', name: 'Окрашивание бровей', duration: 60, category: 'Брови и ресницы', price: 18 },
+            { id: 'brow_lamination', name: 'Ламинирование бровей', duration: 90, category: 'Брови и ресницы', price: 60 },
+            { id: 'lash_extension', name: 'Наращивание ресниц', duration: 120, category: 'Брови и ресницы', price: 75 },
+            { id: 'lash_lamination', name: 'Ламинирование ресниц', duration: 90, category: 'Брови и ресницы', price: 55 },
+            
+            { id: 'makeup', name: 'Визаж', duration: 60, category: 'Дополнительно', price: 75 },
+            { id: 'wedding_look', name: 'Свадебный образ', duration: 180, category: 'Дополнительно', price: 240 },
+            { id: 'evening_makeup', name: 'Вечерний макияж', duration: 90, category: 'Дополнительно', price: 105 },
+            { id: 'stylist_consultation', name: 'Консультация стилиста', duration: 60, category: 'Дополнительно', price: 60 },
+        ];
+
+        // Загрузка услуг из localStorage для главной страницы
+        function loadMainServicesFromStorage() {
+            const savedServices = localStorage.getItem('services');
+            if (savedServices) {
+                MAIN_SERVICES = JSON.parse(savedServices);
+            } else {
+                MAIN_SERVICES = [...DEFAULT_MAIN_SERVICES];
+                localStorage.setItem('services', JSON.stringify(MAIN_SERVICES));
+            }
+        }
+
+        // Иконки для категорий
+        const CATEGORY_ICONS = {
+            'Мужской зал': '✂️',
+            'Женский зал': '💇‍♀️',
+            'Ногтевой сервис': '💅',
+            'Косметология': '✨',
+            'Брови и ресницы': '👁️',
+            'Дополнительно': '🌟'
+        };
+
+        // Загрузка услуг на главной странице
+        function loadMainPageServices() {
+            loadMainServicesFromStorage();
+            
+            const container = document.getElementById('servicesContainer');
+            const groupedServices = {};
+            
+            // Группируем услуги по категориям
+            MAIN_SERVICES.forEach(service => {
+                if (!groupedServices[service.category]) {
+                    groupedServices[service.category] = [];
+                }
+                groupedServices[service.category].push(service);
+            });
+            
+            let html = '';
+            
+            // Создаем карточки для каждой категории
+            Object.keys(groupedServices).forEach(category => {
+                const services = groupedServices[category];
+                const icon = CATEGORY_ICONS[category] || '🔧';
+                
+                // Вычисляем диапазон длительности для категории
+                const durations = services.map(s => s.duration);
+                const minDuration = Math.min(...durations);
+                const maxDuration = Math.max(...durations);
+                const durationText = minDuration === maxDuration ? 
+                    `${minDuration} мин` : 
+                    `${minDuration}-${maxDuration} мин`;
+                
+                html += `
+                    <div class="service-card rounded-2xl p-8 shadow-lg border border-gray-200">
+                        <div class="text-4xl mb-4">${icon}</div>
+                        <h3 class="text-2xl font-bold mb-4 text-gray-800">${category}</h3>
+                        <ul class="space-y-2 text-gray-700 text-sm mb-4">`;
+                
+                if (services.length > 0) {
+                    services.forEach(service => {
+                        html += `
+                            <li class="flex justify-between">
+                                <span>• ${service.name}</span>
+                                <span class="price-badge px-2 py-1 rounded text-xs">от ${service.price} руб</span>
+                            </li>`;
+                    });
+                } else {
+                    html += `<li class="text-gray-500 italic">Услуги в данной категории отсутствуют</li>`;
+                }
+                
+                html += `
+                        </ul>
+                        <p class="text-xs text-gray-500 italic">Длительность: ${durationText}</p>
+                    </div>`;
+            });
+            
+            // Если нет услуг вообще
+            if (Object.keys(groupedServices).length === 0) {
+                html = `
+                    <div class="col-span-full text-center py-12">
+                        <p class="text-gray-500 text-lg">Услуги временно недоступны</p>
+                        <p class="text-gray-400 text-sm mt-2">Администратор обновляет список услуг</p>
+                    </div>`;
+            }
+            
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
